@@ -1,0 +1,331 @@
+{
+ "_game": "Paper Mario: The Origami King (1.0.1, update v65536), 0100A3900C3E2000",
+ "_build_id": "E74395F066FD8CCB51EC17B39B3DA2C8CF520089",
+ "_build16": "E74395F066FD8CCB",
+ "_layout": "Single-hop Pouch pointer P = [main+0x184A078] (Switch Alias region, verified under Refolded RomFS mod and EDEN_DSMOD_NO_GUEST_BRIDGE=1). Inline null-terminated ASCII strings: P+0x00 world_name (16B, also readable directly via cstring at main+0x184A078), P+0x10 course_name (16B), P+0x20 map_name (64B; mirrored statically at main+0x17F0C18). Core stats: P+0x140 hp (s32), P+0x144 hp_max (s32), P+0x148 coin (s32), P+0x150 confetti_paper (IEEE-754 f64; high u32 at P+0x154 holds exact exp+20-bit mantissa for 0..2047), P+0x158 confetti_paper_max (IEEE-754 f64; high u32 at P+0x15C). Equipment indices: P+0x14F8 hammer[0..3] (4x s32), P+0x1508 boots[0..3] (4x s32), P+0x1518 amulet[0..5] (6x s32; -1 = empty). Bag array at P+0x1530, stride 0x14 (20B): +0x00 item_id (s32 enum), +0x04 used_endurance (s32), +0x08 used_break_rate (s32), +0x0C type (s32), +0x10 stack_count (s32). Progression/records: P+0x12E8 total_get_coin (s32), P+0x2258 kinopio_point / total rescued Toads (s32), P+0x2268 shop_cumulative_coin (s32). Note: per-area Bottomless Holes / ? Blocks / Toads / Collectible Treasures are stored as individual object flags in the Switch hash tables ([main+0x184A080], 1358 GS + 8034 GF entries) rather than as flat per-area integer counters inside Pouch.",
+ "points": {
+  "hp": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x140"
+  },
+  "hp_max": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x144"
+  },
+  "coins": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x148"
+  },
+  "confetti.exp": {
+   "type": "u32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x154",
+   "shift": 20,
+   "mask": "0x7FF"
+  },
+  "confetti.mant": {
+   "type": "u32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x154",
+   "mask": "0xFFFFF"
+  },
+  "confetti_max.exp": {
+   "type": "u32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x15C",
+   "shift": 20,
+   "mask": "0x7FF"
+  },
+  "confetti_max.mant": {
+   "type": "u32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x15C",
+   "mask": "0xFFFFF"
+  },
+  "area.world": {
+   "type": "cstring",
+   "addr": "main+0x184A078"
+  },
+  "area.world_u16": {
+   "type": "u16",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x0"
+  },
+  "area.course_u16": {
+   "type": "u16",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x10"
+  },
+  "area.course_b": {
+   "type": "u8",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x10",
+   "count": 4,
+   "stride": 1
+  },
+  "area.map_id4": {
+   "type": "u32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x20"
+  },
+  "area.map_static_id4": {
+   "type": "u32",
+   "addr": "main+0x17F0C18"
+  },
+  "area.map_b": {
+   "type": "u8",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x20",
+   "count": 32,
+   "stride": 1
+  },
+  "equip.hammer0.bag_idx": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x14F8"
+  },
+  "equip.hammer1.bag_idx": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x14FC"
+  },
+  "equip.hammer2.bag_idx": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x1500"
+  },
+  "equip.hammer3.bag_idx": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x1504"
+  },
+  "equip.boots0.bag_idx": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x1508"
+  },
+  "equip.boots1.bag_idx": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x150C"
+  },
+  "equip.boots2.bag_idx": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x1510"
+  },
+  "equip.boots3.bag_idx": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x1514"
+  },
+  "equip.amulet0.bag_idx": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x1518"
+  },
+  "equip.amulet1.bag_idx": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x151C"
+  },
+  "equip.amulet2.bag_idx": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x1520"
+  },
+  "equip.amulet3.bag_idx": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x1524"
+  },
+  "equip.amulet4.bag_idx": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x1528"
+  },
+  "equip.amulet5.bag_idx": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x152C"
+  },
+  "equip.hammer0.item_id": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.hammer0.bag_idx"}],
+   "offset": "0x0"
+  },
+  "equip.hammer0.used_endurance": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.hammer0.bag_idx"}],
+   "offset": "0x4"
+  },
+  "equip.hammer0.used_break_rate": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.hammer0.bag_idx"}],
+   "offset": "0x8"
+  },
+  "equip.hammer1.item_id": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.hammer1.bag_idx"}],
+   "offset": "0x0"
+  },
+  "equip.hammer1.used_endurance": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.hammer1.bag_idx"}],
+   "offset": "0x4"
+  },
+  "equip.hammer1.used_break_rate": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.hammer1.bag_idx"}],
+   "offset": "0x8"
+  },
+  "equip.hammer2.item_id": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.hammer2.bag_idx"}],
+   "offset": "0x0"
+  },
+  "equip.hammer2.used_endurance": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.hammer2.bag_idx"}],
+   "offset": "0x4"
+  },
+  "equip.hammer2.used_break_rate": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.hammer2.bag_idx"}],
+   "offset": "0x8"
+  },
+  "equip.hammer3.item_id": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.hammer3.bag_idx"}],
+   "offset": "0x0"
+  },
+  "equip.hammer3.used_endurance": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.hammer3.bag_idx"}],
+   "offset": "0x4"
+  },
+  "equip.hammer3.used_break_rate": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.hammer3.bag_idx"}],
+   "offset": "0x8"
+  },
+  "equip.boots0.item_id": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.boots0.bag_idx"}],
+   "offset": "0x0"
+  },
+  "equip.boots0.used_endurance": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.boots0.bag_idx"}],
+   "offset": "0x4"
+  },
+  "equip.boots0.used_break_rate": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.boots0.bag_idx"}],
+   "offset": "0x8"
+  },
+  "equip.boots1.item_id": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.boots1.bag_idx"}],
+   "offset": "0x0"
+  },
+  "equip.boots1.used_endurance": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.boots1.bag_idx"}],
+   "offset": "0x4"
+  },
+  "equip.boots1.used_break_rate": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.boots1.bag_idx"}],
+   "offset": "0x8"
+  },
+  "equip.boots2.item_id": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.boots2.bag_idx"}],
+   "offset": "0x0"
+  },
+  "equip.boots2.used_endurance": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.boots2.bag_idx"}],
+   "offset": "0x4"
+  },
+  "equip.boots2.used_break_rate": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.boots2.bag_idx"}],
+   "offset": "0x8"
+  },
+  "equip.boots3.item_id": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.boots3.bag_idx"}],
+   "offset": "0x0"
+  },
+  "equip.boots3.used_endurance": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.boots3.bag_idx"}],
+   "offset": "0x4"
+  },
+  "equip.boots3.used_break_rate": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.boots3.bag_idx"}],
+   "offset": "0x8"
+  },
+  "equip.amulet0.item_id": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.amulet0.bag_idx"}],
+   "offset": "0x0"
+  },
+  "equip.amulet1.item_id": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.amulet1.bag_idx"}],
+   "offset": "0x0"
+  },
+  "equip.amulet2.item_id": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.amulet2.bag_idx"}],
+   "offset": "0x0"
+  },
+  "equip.amulet3.item_id": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.amulet3.bag_idx"}],
+   "offset": "0x0"
+  },
+  "equip.amulet4.item_id": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.amulet4.bag_idx"}],
+   "offset": "0x0"
+  },
+  "equip.amulet5.item_id": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", {"offset": "0x1530", "stride": 20, "index_bind": "equip.amulet5.bag_idx"}],
+   "offset": "0x0"
+  },
+  "toads.total_rescued": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x2258"
+  },
+  "record.total_coins": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x12E8"
+  },
+  "record.shop_coins": {
+   "type": "s32",
+   "ptr": ["main+0x184A078", "0x0"],
+   "offset": "0x2268"
+  }
+ },
+ "derived": [
+  {
+   "name": "confetti",
+   "expr": "confetti.exp < 1023 ? 0 : round((1 + confetti.mant / 1048576) * (confetti.exp == 1023 ? 1 : confetti.exp == 1024 ? 2 : confetti.exp == 1025 ? 4 : confetti.exp == 1026 ? 8 : confetti.exp == 1027 ? 16 : confetti.exp == 1028 ? 32 : confetti.exp == 1029 ? 64 : confetti.exp == 1030 ? 128 : confetti.exp == 1031 ? 256 : confetti.exp == 1032 ? 512 : 1024))"
+  },
+  {
+   "name": "confetti_max",
+   "expr": "confetti_max.exp < 1023 ? 0 : round((1 + confetti_max.mant / 1048576) * (confetti_max.exp == 1023 ? 1 : confetti_max.exp == 1024 ? 2 : confetti_max.exp == 1025 ? 4 : confetti_max.exp == 1026 ? 8 : confetti_max.exp == 1027 ? 16 : confetti_max.exp == 1028 ? 32 : confetti_max.exp == 1029 ? 64 : confetti_max.exp == 1030 ? 128 : confetti_max.exp == 1031 ? 256 : confetti_max.exp == 1032 ? 512 : 1024))"
+  }
+ ]
+}

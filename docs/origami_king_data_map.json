@@ -1,0 +1,181 @@
+{
+  "game": "Paper Mario: The Origami King",
+  "version": "1.0.1",
+  "title_id": "0100A3900C3E2000",
+  "build_id": "E74395F066FD8CCB51EC17B39B3DA2C8CF520089",
+  "build16": "E74395F066FD8CCB",
+  "pointers": {
+    "pouch": {
+      "addr": "main+0x184A078",
+      "offsets": {
+        "world_name": { "offset": "0x00", "type": "cstring[16]" },
+        "course_name": { "offset": "0x10", "type": "cstring[16]" },
+        "map_name": { "offset": "0x20", "type": "cstring[64]", "static_mirror": "main+0x17F0C18" },
+        "hp": { "offset": "0x140", "type": "s32" },
+        "hp_max": { "offset": "0x144", "type": "s32" },
+        "coin": { "offset": "0x148", "type": "s32" },
+        "confetti_paper": { "offset": "0x150", "type": "f64" },
+        "confetti_paper_max": { "offset": "0x158", "type": "f64" },
+        "total_get_coin": { "offset": "0x12E8", "type": "s32" },
+        "hammer_slots": { "offset": "0x14F8", "type": "s32[4]" },
+        "boots_slots": { "offset": "0x1508", "type": "s32[4]" },
+        "amulet_slots": { "offset": "0x1518", "type": "s32[6]" },
+        "bag": {
+          "offset": "0x1530",
+          "stride": 20,
+          "fields": {
+            "item_id": "0x00",
+            "used_endurance": "0x04",
+            "used_break_rate": "0x08",
+            "type": "0x0C",
+            "stack_count": "0x10"
+          }
+        },
+        "kinopio_point": { "offset": "0x2258", "type": "s32" },
+        "shop_cumulative_coin": { "offset": "0x2268", "type": "s32" }
+      }
+    },
+    "switch_mgr": {
+      "addr": "main+0x184A080",
+      "header_offsets": {
+        "gs_p1": "0x10",
+        "gs_size": "0x18",
+        "gf_p1": "0x38",
+        "gf_size": "0x40"
+      },
+      "node_stride": 48,
+      "node_fields": {
+        "next": "0x00",
+        "libcxx_string": "0x10",
+        "value": "0x28"
+      }
+    }
+  },
+  "flag_schemas": {
+    "GS": {
+      "toad_rescued": "GS_SearchKNP_Phase_<id> >= 3",
+      "question_block": "Switch_<zone>_*Hatena*|*Block*|*Renga*_ItemCount > 0 (excl. SaveBlock, WoodBox, TreasureBox)",
+      "treasure_chest": "Switch_<zone>_*TreasureBox*_ItemCount > 0"
+    },
+    "GF": {
+      "hole_repaired": "GF_HOLE_<zone>_*",
+      "collectible_obtained": "SysItem_COLLECT_*",
+      "zone_category_complete": "GF_Achieve_<zone>_{Kinopio,Hole,Block,Collectable}",
+      "zone_entered": "GF_SYS_Enter_<zone>",
+      "w0_playable": ["GF_W0C1_FoldRoom_WelcomeTalk", "GF_SYS_Enter_W0C1"],
+      "olivia_joined": "GF_W0C1_HelpOlivia_HelpOlivia",
+      "world_map_unlocked": "GF_SYS_Enter_W1G1"
+    }
+  },
+  "zones": [
+    { "region": 0, "code": "W0C1", "map_id4": "0x31433057", "name": "Peach's Castle", "totals": null },
+    { "region": 0, "code": "W0C2", "map_id4": "0x32433057", "name": "Peach's Castle", "totals": null },
+    { "region": 0, "code": "W0G1", "map_id4": "0x31473057", "name": "Prologue", "totals": null },
+    { "region": 1, "code": "W1C1", "map_id4": "0x31433157", "name": "Whispering Woods", "totals": { "toads": 12, "holes": 25, "blocks": 10, "treasures": 3 } },
+    { "region": 1, "code": "W1G1", "map_id4": "0x31473157", "name": "Toad Town", "totals": { "toads": 18, "holes": 16, "blocks": 9, "treasures": 3 } },
+    { "region": 1, "code": "W1C2", "map_id4": "0x32433157", "name": "Graffiti Underground", "totals": { "toads": 10, "holes": 5, "blocks": 2, "treasures": 1 } },
+    { "region": 1, "code": "W1G2", "map_id4": "0x32473157", "name": "Picnic Road", "totals": { "toads": 21, "holes": 30, "blocks": 7, "treasures": 1 } },
+    { "region": 1, "code": "W1G3", "map_id4": "0x33473157", "name": "Overlook Mountain", "totals": { "toads": 26, "holes": 19, "blocks": 8, "treasures": 5 } },
+    { "region": 1, "code": "W1C3", "map_id4": "0x33433157", "name": "Earth Vellumental Temple", "totals": { "toads": 15, "holes": 11, "blocks": 12, "treasures": 2 } },
+    { "region": 1, "code": "W1C4", "map_id4": "0x34433157", "name": "Overlook Tower", "totals": { "toads": 14, "holes": 3, "blocks": 4, "treasures": 0 } },
+    { "region": 2, "code": "W2G1", "map_id4": "0x31473257", "name": "Autumn Mountain", "totals": { "toads": 28, "holes": 18, "blocks": 5, "treasures": 5 } },
+    { "region": 2, "code": "W2C1", "map_id4": "0x31433257", "name": "Chestnut Valley", "totals": { "toads": 12, "holes": 15, "blocks": 3, "treasures": 4 } },
+    { "region": 2, "code": "W2C2", "map_id4": "0x32433257", "name": "Water Vellumental Shrine", "totals": { "toads": 11, "holes": 10, "blocks": 13, "treasures": 3 } },
+    { "region": 2, "code": "W2C3", "map_id4": "0x33433257", "name": "Eddy River", "totals": { "toads": 0, "holes": 8, "blocks": 0, "treasures": 0 } },
+    { "region": 2, "code": "W2G2", "map_id4": "0x32473257", "name": "Shogun Studios", "totals": { "toads": 53, "holes": 21, "blocks": 9, "treasures": 6 } },
+    { "region": 2, "code": "W2C4", "map_id4": "0x34433257", "name": "Ninja Attraction", "totals": { "toads": 10, "holes": 2, "blocks": 7, "treasures": 1 } },
+    { "region": 2, "code": "W2C5", "map_id4": "0x35433257", "name": "Big Sho' Theater", "totals": { "toads": 1, "holes": 0, "blocks": 0, "treasures": 1 } },
+    { "region": 3, "code": "W3G1", "map_id4": "0x31473357", "name": "Sweetpaper Valley", "totals": { "toads": 0, "holes": 6, "blocks": 0, "treasures": 0 } },
+    { "region": 3, "code": "W3C1", "map_id4": "0x31433357", "name": "Breezy Tunnel", "totals": { "toads": 1, "holes": 1, "blocks": 1, "treasures": 2 } },
+    { "region": 3, "code": "W3G3", "map_id4": "0x33473357", "name": "Shroom City", "totals": { "toads": 43, "holes": 7, "blocks": 9, "treasures": 3 } },
+    { "region": 3, "code": "W3G2", "map_id4": "0x32473357", "name": "Scorching Sandpaper Desert", "totals": { "toads": 25, "holes": 11, "blocks": 8, "treasures": 0 } },
+    { "region": 3, "code": "W3C2", "map_id4": "0x32433357", "name": "Scorching Sandpaper Minor", "totals": { "toads": 0, "holes": 0, "blocks": 0, "treasures": 0 } },
+    { "region": 3, "code": "W3_WEST", "map_id4": null, "name": "Sandpaper West", "totals": { "toads": 8, "holes": 3, "blocks": 1, "treasures": 0 } },
+    { "region": 3, "code": "W3_EAST", "map_id4": null, "name": "Sandpaper East", "totals": { "toads": 8, "holes": 3, "blocks": 0, "treasures": 0 } },
+    { "region": 3, "code": "W3_FWEST", "map_id4": null, "name": "Sandpaper Far West", "totals": { "toads": 5, "holes": 4, "blocks": 0, "treasures": 0 } },
+    { "region": 3, "code": "W3_FEAST", "map_id4": null, "name": "Sandpaper Far East", "totals": { "toads": 5, "holes": 5, "blocks": 0, "treasures": 1 } },
+    { "region": 3, "code": "W3C3", "map_id4": "0x33433357", "name": "Fire Vellumental Cave", "totals": { "toads": 0, "holes": 10, "blocks": 16, "treasures": 1 } },
+    { "region": 3, "code": "W3C4", "map_id4": "0x34433357", "name": "Temple of Shrooms", "totals": { "toads": 42, "holes": 21, "blocks": 6, "treasures": 1 } },
+    { "region": 4, "code": "W4G1", "map_id4": "0x31473457", "name": "The Great Sea", "totals": { "toads": 22, "holes": 32, "blocks": 183, "treasures": 5 } },
+    { "region": 4, "code": "W4C1", "map_id4": "0x31433457", "name": "The Princess Peach", "totals": { "toads": 11, "holes": 20, "blocks": 2, "treasures": 3 } },
+    { "region": 4, "code": "W4C2", "map_id4": "0x32433457", "name": "Ice Vellumental Mountain", "totals": { "toads": 0, "holes": 19, "blocks": 10, "treasures": 5 } },
+    { "region": 4, "code": "W4_DIAM", "map_id4": null, "name": "Diamond Island", "totals": { "toads": 0, "holes": 0, "blocks": 0, "treasures": 0 } },
+    { "region": 4, "code": "W4C3", "map_id4": "0x33433457", "name": "Sea Tower", "totals": { "toads": 0, "holes": 18, "blocks": 5, "treasures": 1 } },
+    { "region": 5, "code": "W5G1", "map_id4": "0x31473557", "name": "Shangri-Spa", "totals": { "toads": 19, "holes": 10, "blocks": 7, "treasures": 5 } },
+    { "region": 5, "code": "W5C2", "map_id4": "0x32433557", "name": "Spring of Jungle Mist", "totals": { "toads": 0, "holes": 11, "blocks": 5, "treasures": 4 } },
+    { "region": 5, "code": "W5C1", "map_id4": "0x31433557", "name": "Spring of Rainbows", "totals": { "toads": 0, "holes": 3, "blocks": 2, "treasures": 1 } },
+    { "region": 5, "code": "W5C3", "map_id4": "0x33433557", "name": "Bowser's Castle", "totals": { "toads": 0, "holes": 16, "blocks": 7, "treasures": 2 } },
+    { "region": 6, "code": "W6C1", "map_id4": "0x31433657", "name": "Hotfoot Crater", "totals": { "toads": 0, "holes": 0, "blocks": 0, "treasures": 0 } },
+    { "region": 6, "code": "W6C2", "map_id4": "0x32433657", "name": "Origami Castle", "totals": { "toads": 0, "holes": 0, "blocks": 0, "treasures": 0 } },
+    { "region": 7, "code": "W7C1", "map_id4": "0x31433757", "name": "Battle Lab", "totals": null },
+    { "region": 7, "code": "W7C2", "map_id4": "0x32433757", "name": "Cafe", "totals": null }
+  ],
+  "weapons": [
+    { "id": 27, "name": "Boots", "base_dmg": 8, "trait": "Line", "base_hits": 0, "icon": "Bicon_BOOTS" },
+    { "id": 28, "name": "Hammer", "base_dmg": 14, "trait": "2x2", "base_hits": 0, "icon": "Hicon_HAMMER" },
+    { "id": 29, "name": "Shiny Boots", "base_dmg": 12, "trait": "Line", "base_hits": 32, "icon": "Bicon_SILVER_BOOTS" },
+    { "id": 30, "name": "Flashy Boots", "base_dmg": 15, "trait": "Line", "base_hits": 32, "icon": "Bicon_SUPER_BOOTS" },
+    { "id": 31, "name": "Legendary Boots", "base_dmg": 18, "trait": "Line", "base_hits": 32, "icon": "Bicon_GREAT_BOOTS" },
+    { "id": 32, "name": "Gold Boots", "base_dmg": 14, "trait": "Coins", "base_hits": 32, "icon": "Bicon_GOLD_BOOTS" },
+    { "id": 33, "name": "Iron Boots", "base_dmg": 10, "trait": "Spikes", "base_hits": 24, "icon": "Bicon_IRON_BOOTS" },
+    { "id": 34, "name": "Shiny Iron Boots", "base_dmg": 14, "trait": "Spikes", "base_hits": 24, "icon": "Bicon_STEEL_BOOTS" },
+    { "id": 35, "name": "Flashy Iron Boots", "base_dmg": 17, "trait": "Spikes", "base_hits": 24, "icon": "Bicon_SUPER_IRON_BOOTS" },
+    { "id": 36, "name": "Legendary Iron Boots", "base_dmg": 20, "trait": "Spikes", "base_hits": 24, "icon": "Bicon_SUPER_STEEL_BOOTS" },
+    { "id": 37, "name": "Shiny Hammer", "base_dmg": 22, "trait": "2x2", "base_hits": 32, "icon": "Hicon_SILVER_HAMMER" },
+    { "id": 38, "name": "Flashy Hammer", "base_dmg": 27, "trait": "2x2", "base_hits": 32, "icon": "Hicon_SUPER_HAMMER" },
+    { "id": 39, "name": "Legendary Hammer", "base_dmg": 34, "trait": "2x2", "base_hits": 32, "icon": "Hicon_GREAT_HAMMER" },
+    { "id": 40, "name": "Gold Hammer", "base_dmg": 26, "trait": "Coins", "base_hits": 32, "icon": "Hicon_GOLDEN_HAMMER" },
+    { "id": 41, "name": "Hurlhammer", "base_dmg": 20, "trait": "Throw", "base_hits": 16, "icon": "Hicon_THROW_HAMMER" },
+    { "id": 42, "name": "Flashy Hurlhammer", "base_dmg": 28, "trait": "Throw", "base_hits": 16, "icon": "Hicon_SUPER_THROW_HAMMER" },
+    { "id": 43, "name": "Fire Hammer", "base_dmg": 24, "trait": "Fire", "base_hits": 16, "icon": "Hicon_FIRE_HAMMER" },
+    { "id": 44, "name": "Ice Hammer", "base_dmg": 24, "trait": "Ice", "base_hits": 16, "icon": "Hicon_ICE_HAMMER" }
+  ],
+  "accessories": [
+    { "id": 61, "name": "Time Plus", "icon": "Cicon_PSV_Puzzle_TIME1" },
+    { "id": 62, "name": "Silver Time Plus", "icon": "Cicon_PSV_Puzzle_TIME2" },
+    { "id": 63, "name": "Gold Time Plus", "icon": "Cicon_PSV_Puzzle_TIME3" },
+    { "id": 64, "name": "Guard Plus", "icon": "Cicon_PSV_Battle_DAMAGE1" },
+    { "id": 65, "name": "Silver Guard Plus", "icon": "Cicon_PSV_Battle_DAMAGE2" },
+    { "id": 66, "name": "Gold Guard Plus", "icon": "Cicon_PSV_Battle_DAMAGE3" },
+    { "id": 67, "name": "Heart Plus", "icon": "Cicon_PSV_Battle_HP1" },
+    { "id": 68, "name": "Silver Heart Plus", "icon": "Cicon_PSV_Battle_HP2" },
+    { "id": 69, "name": "Gold Heart Plus", "icon": "Cicon_PSV_Battle_HP3" },
+    { "id": 70, "name": "Confetti Vacuum", "icon": "Cicon_PSV_Sub_PaperVacuum" },
+    { "id": 71, "name": "Petal Bag", "icon": "Cicon_PSV_Sub_FlowerShower" },
+    { "id": 72, "name": "Coin Step Counter", "icon": "Cicon_PSV_Sub_Pedometer" },
+    { "id": 73, "name": "Hidden Block Alert", "icon": "Cicon_PSV_Sub_HideBlockAlarm" },
+    { "id": 74, "name": "Toad Alert", "icon": "Cicon_PSV_Sub_KinopioAlarm" },
+    { "id": 75, "name": "Treasure Alert", "icon": "Cicon_PSV_Sub_TreasureAlarm" },
+    { "id": 76, "name": "Ally Tambourine", "icon": "Cicon_PSV_Sub_BattleParty" },
+    { "id": 77, "name": "Retro Soundbox", "icon": "Cicon_PSV_Sub_MarioSound" },
+    { "id": 78, "name": "Bronze Membership Card", "icon": "Cicon_PSV_Sub_MembersCard1" },
+    { "id": 79, "name": "Silver Membership Card", "icon": "Cicon_PSV_Sub_MembersCard2" },
+    { "id": 80, "name": "Gold Membership Card", "icon": "Cicon_PSV_Sub_MembersCard3" }
+  ],
+  "partners": [
+    { "id": "Navi", "name": "Olivia", "tex": "Navi" },
+    { "id": "P_KPAO", "name": "Folded Bowser", "tex": "Party_KPAO" },
+    { "id": "P_BOME", "name": "Bobby", "tex": "Party_BOM" },
+    { "id": "P_KURB", "name": "Bone Goomba", "tex": "Party_KURB" },
+    { "id": "P_HEISOM", "name": "Sombrero Guy", "tex": "Party_HEISOM" },
+    { "id": "P_KNPP", "name": "Professor Toad", "tex": "Party_KNPP" },
+    { "id": "P_KNP", "name": "Toad", "tex": "Party_KNP" },
+    { "id": "P_LUG", "name": "Luigi", "tex": "Party_LUG" },
+    { "id": "P_GBN", "name": "Spike", "tex": "Party_GBN" },
+    { "id": "P_KPAJ_Crown", "name": "Bowser Jr.", "tex": "Party_KPAJ" },
+    { "id": "P_KMP", "name": "Kamek", "tex": "Party_KMP" },
+    { "id": "P_KPA", "name": "Bowser", "tex": "P_KPA" }
+  ],
+  "romfs_assets": {
+    "data_item": "data/data_item.elf.zst",
+    "data_search_knp": "data/data_search_knp.elf.zst",
+    "msbt_glossary": "msg/<Lang>/glossary.msbt",
+    "msbt_item": "msg/<Lang>/item.msbt",
+    "item_icons": "ui/ItemIcon.bntx.zst",
+    "sheet_status": "ui/menu/SheetStatus.bfres.zst",
+    "sheet_map": "ui/menu/SheetMap.bfres.zst",
+    "coin": "ui/cmn/Coin.bfres.zst",
+    "hp": "ui/cmn/HP.bfres.zst",
+    "speaker_icon": "ui/cmn/SpeakerIcon.bfres.zst"
+  }
+}
