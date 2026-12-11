@@ -21,7 +21,7 @@ $ErrorActionPreference = "Stop"
 $RepoRoot    = Split-Path -Parent $PSScriptRoot
 $TitleId     = "0100A3900C3E2000"
 $PkgName     = "OrigamiKing"
-$Version     = "0.2.0"
+$Version     = "0.3.0"
 $MinRuntime  = 18
 $ArchiveName = "$TitleId-$PkgName-$Version.dsmod.zip"
 

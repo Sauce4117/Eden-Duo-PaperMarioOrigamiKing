@@ -3,7 +3,7 @@
   "type": "dual-screen-mod",
   "title_id": "0100A3900C3E2000",
   "name": "OrigamiKing",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "requires_module": false,
   "min_runtime": 18,
   "module": {
@@ -14,7 +14,7 @@
     "libraries": {
       "android-arm64-v8a": {
         "path": "modules/android-arm64-v8a/0100A3900C3E2000.so",
-        "sha256": "d30dbf75ed8b3d13a7139f33a478dbb7ab6c1c3411a015736da5cb82124ef3d0"
+        "sha256": "a21a908d12e04a2853dfa0fcfeb223d136e8771fb3bfe72aa7ccdd17c702153c"
       }
     }
   }

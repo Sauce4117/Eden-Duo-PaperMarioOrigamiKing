@@ -506,9 +506,29 @@ def build_area_header() -> list[dict[str, Any]]:
     return w
 
 
+def build_cheats_scroll_region() -> dict[str, Any]:
+    return {
+        "id": "cheats_scroll",
+        "rect": [164, 192, 912, 700],
+        "count_bind": "mod.ready",
+        "row_h": 1712,
+        "cols": 1,
+        "pad": 0,
+        "show_bind": "settings_tab_1",
+        "fling": True,
+        "friction": 0.135,
+        "bar": "#FF9B8E82",
+        "bar_track": "#2EFFFFFF",
+        "bar_w": 8,
+    }
+
+
 def build_settings_overlay() -> list[dict[str, Any]]:
-    """Modal Companion Settings overlay gated by @flag:settings_open."""
+    """Modal Companion Settings & Cheats overlay gated by @flag:settings_open."""
     gate = "@flag:settings_open"
+    tab_settings = "settings_tab_0"
+    tab_cheats = "settings_tab_1"
+
     o: list[dict[str, Any]] = [
         {
             "type": "rect",
@@ -516,23 +536,236 @@ def build_settings_overlay() -> list[dict[str, Any]]:
             "bg": "#D80D0B0A",
             "color": "#00000000",
             "frame": 0,
-            "input_block": True,
             "need_bind": gate,
         },
+        {
+            "type": "rect",
+            "rect": [0, 0, 1240, 1080],
+            "bg": "#00000000",
+            "color": "#00000000",
+            "frame": 0,
+            "input_block": True,
+            "need_bind": tab_settings,
+        },
+        # On Cheats tab, block touches outside cheats_scroll [164, 192, 912, 700] without
+        # placing input_block over the scroll viewport itself (which can block scroll drags).
+        {"type": "rect", "rect": [0, 0, 1240, 192], "bg": "#00000000", "color": "#00000000", "frame": 0, "input_block": True, "need_bind": tab_cheats},
+        {"type": "rect", "rect": [0, 892, 1240, 188], "bg": "#00000000", "color": "#00000000", "frame": 0, "input_block": True, "need_bind": tab_cheats},
+        {"type": "rect", "rect": [0, 192, 164, 700], "bg": "#00000000", "color": "#00000000", "frame": 0, "input_block": True, "need_bind": tab_cheats},
+        {"type": "rect", "rect": [1076, 192, 164, 700], "bg": "#00000000", "color": "#00000000", "frame": 0, "input_block": True, "need_bind": tab_cheats},
     ]
-    o.extend(card_9slice([180, 180, 880, 680], CARD_FILL, "", "card", {"need_bind": gate}))
+    o.append({"type": "rect", "rect": [140, 90, 960, 900], "bg": CARD_FILL, "color": "#00000000", "frame": 0, "need_bind": gate})
+    o.extend(card_9slice([140, 90, 960, 900], CARD_FILL, "", "card", {"need_bind": gate}))
+
+    # ---- Cheats Tab (Scrollable Middle Viewport — repeat=1 enables native scroll offset & scissor clip) ----
+    def sc_extra(y: int, h: int, extra_cond: str = "") -> dict[str, Any]:
+        return {"scroll": "cheats_scroll", "repeat": 1, "need_bind": extra_cond or tab_cheats}
+
+    def add_section_header(y: int, title: str, bind_text: str | None = None) -> None:
+        lbl: dict[str, Any] = {
+            "type": "label",
+            "rect": [176, y, 0, 0],
+            "text": title,
+            "text_scale": 4,
+            "color": COINS_GOLD,
+            **sc_extra(y, 34),
+        }
+        if bind_text:
+            lbl["bind_text"] = bind_text
+        o.append(lbl)
+
+    def add_bool_cheat_row(y: int, title: str, desc: str, action: str, key: str) -> None:
+        rh = 132
+        o.extend(card_9slice([176, y, 872, rh], SUBCARD_FILL, "", "subcard", sc_extra(y, rh)))
+        o.append({
+            "type": "button",
+            "id": f"cheat_row_{key}",
+            "rect": [176, y, 872, rh],
+            "on_tap": action,
+            "text": "",
+            "frame": 0,
+            "bg": "#00000000",
+            "color": "#00000000",
+            **sc_extra(y, rh),
+        })
+        o.append({
+            "type": "label",
+            "rect": [200, y + 16, 0, 0],
+            "text": title,
+            "text_scale": 5,
+            "color": TEXT_PRIMARY,
+            **sc_extra(y, rh),
+        })
+        o.append({
+            "type": "label",
+            "rect": [200, y + 54, 0, 0],
+            "text": desc,
+            "text_scale": 4,
+            "wrap_width": 660,
+            "max_lines": 2,
+            "line_gap": 10,
+            "color": TEXT_MUTED,
+            **sc_extra(y, rh),
+        })
+        on_g = f"cheat_{key}_on"
+        off_g = f"cheat_{key}_off"
+        py = y + 42
+        o.extend(card_9slice([892, py, 66, 48], SUBCARD_FILL, SUBCARD_BORDER, "pill", sc_extra(y, rh, off_g)))
+        o.append({"type": "label", "rect": [925, py + 11, 0, 0], "align": "center", "text": "Off", "text_scale": 4, "color": TEXT_PRIMARY, **sc_extra(y, rh, off_g)})
+        o.extend(card_9slice([892, py, 66, 48], EMPTY_FILL, EMPTY_BORDER, "pill", sc_extra(y, rh, on_g)))
+        o.append({"type": "label", "rect": [925, py + 11, 0, 0], "align": "center", "text": "Off", "text_scale": 4, "color": TEXT_MUTED, **sc_extra(y, rh, on_g)})
+        o.extend(card_9slice([964, py, 66, 48], DUR_GREEN_BG, "", "pill", sc_extra(y, rh, on_g)))
+        o.append({"type": "label", "rect": [997, py + 11, 0, 0], "align": "center", "text": "On", "text_scale": 4, "color": DUR_GREEN_TXT, **sc_extra(y, rh, on_g)})
+        o.extend(card_9slice([964, py, 66, 48], EMPTY_FILL, EMPTY_BORDER, "pill", sc_extra(y, rh, off_g)))
+        o.append({"type": "label", "rect": [997, py + 11, 0, 0], "align": "center", "text": "On", "text_scale": 4, "color": TEXT_MUTED, **sc_extra(y, rh, off_g)})
+
+    # Section 1: MOVEMENT / EXPLORATION
+    add_section_header(202, "MOVEMENT / EXPLORATION")
+
+    # 1. Movement Speed [Off | 1.5x | 2x | 4x]
+    sy = 242
+    o.extend(card_9slice([176, sy, 872, 132], SUBCARD_FILL, "", "subcard", sc_extra(sy, 132)))
+    o.append({"type": "label", "rect": [200, sy + 16, 0, 0], "text": "Movement Speed", "text_scale": 5, "color": TEXT_PRIMARY, **sc_extra(sy, 132)})
+    o.append({"type": "label", "rect": [200, sy + 54, 0, 0], "text": "Boosts overworld run speed", "text_scale": 4, "color": TEXT_MUTED, **sc_extra(sy, 132)})
+    o.append({"type": "label", "rect": [200, sy + 86, 0, 0], "text": "(1.5x = Rabbit Espresso)", "text_scale": 4, "color": TEXT_MUTED, **sc_extra(sy, 132)})
+    speed_opts = [(0, "Off", "cheat_speed_0"), (1, "1.5x", "cheat_speed_1"), (2, "2x", "cheat_speed_2"), (3, "4x", "cheat_speed_3")]
+    for idx, lbl, act in speed_opts:
+        bx = 738 + idx * 74
+        g_on = f"cheat_speed_{idx}_on"
+        g_off = f"cheat_speed_{idx}_off"
+        o.extend(rounded_button(f"btn_spd_{idx}_on", [bx, sy + 42, 68, 48], lbl, act, 4, DUR_GREEN_TXT, DUR_GREEN_BG, "", "pill", sc_extra(sy, 132, g_on)))
+        o.extend(rounded_button(f"btn_spd_{idx}_off", [bx, sy + 42, 68, 48], lbl, act, 4, TEXT_MUTED, EMPTY_FILL, EMPTY_BORDER, "pill", sc_extra(sy, 132, g_off)))
+
+    add_bool_cheat_row(386, "Star Power", "Grants the invincibility of the Star power-up", "cheat_toggle_star", "star")
+    add_bool_cheat_row(530, "Infinite Health", "Keeps current HP topped up to your max HP cap", "cheat_toggle_inf_hp", "inf_hp")
+    add_bool_cheat_row(674, "Infinite Confetti", "Keeps your confetti bag full up to your current bag cap", "cheat_toggle_inf_confetti", "inf_confetti")
+
+    # Section 2: MAX HEALTH POINTS (CURRENT {cur_max_hp})
+    add_section_header(826, "MAX HEALTH POINTS (CURRENT --)", bind_text="mod.cheat.hp_header")
+    o.extend(card_9slice([176, 866, 872, 116], DUR_AMBER_BG, "", "subcard", sc_extra(866, 116)))
     o.append({
         "type": "label",
-        "rect": [220, 214, 0, 0],
-        "text": "Companion Settings",
-        "text_scale": 6,
-        "color": TEXT_PRIMARY,
-        "need_bind": gate,
+        "rect": [200, 880, 0, 0],
+        "text": "WARNING: Max HP changes are saved with any manual or auto-save. Your original Max HP at session start is cached, but lost after closing.",
+        "text_scale": 4,
+        "wrap_width": 824,
+        "max_lines": 3,
+        "line_gap": 10,
+        "color": DUR_AMBER_TXT,
+        **sc_extra(866, 116),
     })
+
+    # Fine Tune Max HP [-5] [+5]
+    o.extend(card_9slice([176, 994, 872, 84], SUBCARD_FILL, "", "subcard", sc_extra(994, 84)))
+    o.append({"type": "label", "rect": [200, 1018, 0, 0], "text": "Fine Tune Max HP", "text_scale": 5, "color": TEXT_PRIMARY, **sc_extra(994, 84)})
+    o.extend(rounded_button("btn_hp_m5", [844, 1012, 88, 48], "-5", "cheat_hp_minus5", 4, TEXT_PRIMARY, EMPTY_FILL, SUBCARD_BORDER, "pill", sc_extra(994, 84)))
+    o.extend(rounded_button("btn_hp_p5", [942, 1012, 88, 48], "+5", "cheat_hp_plus5", 4, TEXT_PRIMARY, EMPTY_FILL, SUBCARD_BORDER, "pill", sc_extra(994, 84)))
+
+    # Quick Select Max HP [50] [150] [300] [500]
+    o.extend(card_9slice([176, 1090, 872, 84], SUBCARD_FILL, "", "subcard", sc_extra(1090, 84)))
+    o.append({"type": "label", "rect": [200, 1114, 0, 0], "text": "Quick Select Max HP", "text_scale": 5, "color": TEXT_PRIMARY, **sc_extra(1090, 84)})
+    for idx, hp_val in enumerate((50, 150, 300, 500)):
+        bx = 682 + idx * 90
+        g_on = f"cheat_hp_eq_{hp_val}_on"
+        g_off = f"cheat_hp_eq_{hp_val}_off"
+        o.extend(rounded_button(f"btn_hp_{hp_val}_on", [bx, 1108, 80, 48], str(hp_val), f"cheat_hp_{hp_val}", 4, DUR_GREEN_TXT, DUR_GREEN_BG, "", "pill", sc_extra(1090, 84, g_on)))
+        o.extend(rounded_button(f"btn_hp_{hp_val}_off", [bx, 1108, 80, 48], str(hp_val), f"cheat_hp_{hp_val}", 4, TEXT_PRIMARY, EMPTY_FILL, SUBCARD_BORDER, "pill", sc_extra(1090, 84, g_off)))
+
+    # Restore Max HP to Session Start [Restore to {X}]
+    o.extend(card_9slice([176, 1186, 872, 84], SUBCARD_FILL, "", "subcard", sc_extra(1186, 84)))
+    o.append({"type": "label", "rect": [200, 1210, 0, 0], "text": "Restore Max HP to Session Start", "text_scale": 5, "color": TEXT_PRIMARY, **sc_extra(1186, 84)})
     o.extend(rounded_button(
-        wid="settings_close",
-        rect=[904, 208, 120, 48],
-        text="Close",
+        "btn_hp_restore_on", [794, 1204, 236, 48], "", "cheat_hp_restore", 4,
+        DUR_GREEN_TXT, DUR_GREEN_BG, "", "pill", sc_extra(1186, 84, "cheat_hp_changed"),
+    ))
+    o.append({
+        "type": "label",
+        "rect": [912, 1215, 0, 0],
+        "align": "center",
+        "text": "Restore to --",
+        "bind_text": "mod.cheat.restore_label",
+        "text_scale": 4,
+        "color": DUR_GREEN_TXT,
+        **sc_extra(1186, 84, "cheat_hp_changed"),
+    })
+    o.extend(card_9slice([794, 1204, 236, 48], EMPTY_FILL, EMPTY_BORDER, "pill", sc_extra(1186, 84, "cheat_hp_unchanged")))
+    o.append({
+        "type": "label",
+        "rect": [912, 1215, 0, 0],
+        "align": "center",
+        "text": "Restore to --",
+        "bind_text": "mod.cheat.restore_label",
+        "text_scale": 4,
+        "color": TEXT_MUTED,
+        **sc_extra(1186, 84, "cheat_hp_unchanged"),
+    })
+
+    # Section 3: BATTLE ADJUSTMENTS
+    add_section_header(1290, "BATTLE ADJUSTMENTS")
+
+    # Callout: Overworld Enemies Defeated On Hammer/Jump
+    cy = 1330
+    o.extend(card_9slice([176, cy, 872, 118], SUBCARD_FILL, "", "subcard", sc_extra(cy, 118)))
+    o.append({"type": "label", "rect": [200, cy + 16, 0, 0], "text": "Overworld Enemies Defeated On Hammer/Jump", "text_scale": 5, "color": TEXT_PRIMARY, **sc_extra(cy, 118)})
+    o.append({"type": "label", "rect": [200, cy + 56, 0, 0], "text": "Automatically active when HP>=300", "text_scale": 4, "wrap_width": 824, "max_lines": 2, "line_gap": 10, "color": TEXT_MUTED, **sc_extra(cy, 118)})
+
+    add_bool_cheat_row(1460, "Weak Enemies", "Drops weak non-boss enemies to 1 HP at battle start", "cheat_toggle_weak", "weak")
+    add_bool_cheat_row(1604, "Action Count = 5", "Sets available battle actions per turn to 5", "cheat_toggle_actions5", "actions5")
+    add_bool_cheat_row(1748, "Infinite Weapon Durability", "Prevents equipped weapons from breaking", "cheat_toggle_durability", "durability")
+
+    # ---- Pinned Top Bar: [ Settings ] [ Cheats ] ... [ X ] ----
+    o.extend(rounded_button(
+        wid="tab_settings_active",
+        rect=[176, 114, 180, 52],
+        text="Settings",
+        on_tap="open_settings_tab",
+        text_scale=4,
+        text_color="#FF1E1916",
+        fill=COINS_GOLD,
+        border="",
+        kind="pill",
+        extra={"need_bind": tab_settings},
+    ))
+    o.extend(rounded_button(
+        wid="tab_settings_inactive",
+        rect=[176, 114, 180, 52],
+        text="Settings",
+        on_tap="open_settings_tab",
+        text_scale=4,
+        text_color=TEXT_MUTED,
+        fill=SUBCARD_FILL,
+        border=SUBCARD_BORDER,
+        kind="pill",
+        extra={"need_bind": tab_cheats},
+    ))
+    o.extend(rounded_button(
+        wid="tab_cheats_active",
+        rect=[368, 114, 180, 52],
+        text="Cheats",
+        on_tap="open_cheats_tab",
+        text_scale=4,
+        text_color="#FF1E1916",
+        fill=COINS_GOLD,
+        border="",
+        kind="pill",
+        extra={"need_bind": tab_cheats},
+    ))
+    o.extend(rounded_button(
+        wid="tab_cheats_inactive",
+        rect=[368, 114, 180, 52],
+        text="Cheats",
+        on_tap="open_cheats_tab",
+        text_scale=4,
+        text_color=TEXT_MUTED,
+        fill=SUBCARD_FILL,
+        border=SUBCARD_BORDER,
+        kind="pill",
+        extra={"need_bind": tab_settings},
+    ))
+    o.extend(rounded_button(
+        wid="settings_close_x",
+        rect=[1012, 114, 52, 52],
+        text="X",
         on_tap="close_settings",
         text_scale=4,
         text_color="#FFFFF8EE",
@@ -541,7 +774,16 @@ def build_settings_overlay() -> list[dict[str, Any]]:
         kind="pill",
         extra={"need_bind": gate},
     ))
+    o.append({
+        "type": "rect",
+        "rect": [164, 178, 912, 2],
+        "bg": CARD_BORDER,
+        "color": "#00000000",
+        "frame": 0,
+        "need_bind": gate,
+    })
 
+    # ---- Settings Tab (preserved toggles) ----
     toggles = [
         ("Show unvisited areas in Progress", "toggle_unvisited", "show_unvisited"),
         ("Spoiler-safe Partner card", "toggle_spoiler", "spoiler_safe"),
@@ -549,49 +791,80 @@ def build_settings_overlay() -> list[dict[str, Any]]:
         ("Standby during cutscenes", "toggle_cutscene", "standby_cutscenes"),
     ]
     for idx, (label, act, opt_key) in enumerate(toggles):
-        ry = 296 + idx * 124
-        o.extend(card_9slice([220, ry, 800, 104], SUBCARD_FILL, "", "subcard", {"need_bind": gate}))
+        ry = 216 + idx * 124
+        o.extend(card_9slice([180, ry, 880, 104], SUBCARD_FILL, "", "subcard", {"need_bind": tab_settings}))
         o.append({
             "type": "button",
             "id": f"settings_row_{opt_key}",
-            "rect": [220, ry, 800, 104],
+            "rect": [180, ry, 880, 104],
             "on_tap": act,
             "text": "",
             "frame": 0,
             "bg": "#00000000",
             "color": "#00000000",
-            "need_bind": gate,
+            "need_bind": tab_settings,
         })
         o.append({
             "type": "label",
-            "rect": [248, ry + 36, 0, 0],
+            "rect": [208, ry + 36, 0, 0],
             "text": label,
             "text_scale": 4,
             "color": TEXT_BODY,
-            "need_bind": gate,
+            "need_bind": tab_settings,
         })
         on_gate = f"settings_{opt_key}_on"
         off_gate = f"settings_{opt_key}_off"
-        o.extend(card_9slice([892, ry + 28, 100, 48], DUR_GREEN_BG, "", "pill", {"need_bind": on_gate}))
+        o.extend(card_9slice([932, ry + 28, 100, 48], DUR_GREEN_BG, "", "pill", {"need_bind": on_gate}))
         o.append({
             "type": "label",
-            "rect": [942, ry + 39, 0, 0],
+            "rect": [982, ry + 39, 0, 0],
             "align": "center",
             "text": "ON",
             "text_scale": 4,
             "color": DUR_GREEN_TXT,
             "need_bind": on_gate,
         })
-        o.extend(card_9slice([892, ry + 28, 100, 48], SUBCARD_FILL, SUBCARD_BORDER, "pill", {"need_bind": off_gate}))
+        o.extend(card_9slice([932, ry + 28, 100, 48], SUBCARD_FILL, SUBCARD_BORDER, "pill", {"need_bind": off_gate}))
         o.append({
             "type": "label",
-            "rect": [942, ry + 39, 0, 0],
+            "rect": [982, ry + 39, 0, 0],
             "align": "center",
             "text": "OFF",
             "text_scale": 4,
             "color": TEXT_MUTED,
             "need_bind": off_gate,
         })
+
+    # ---- Pinned Footer ----
+    o.append({
+        "type": "rect",
+        "rect": [164, 902, 912, 2],
+        "bg": CARD_BORDER,
+        "color": "#00000000",
+        "frame": 0,
+        "need_bind": gate,
+    })
+    o.append({
+        "type": "label",
+        "rect": [176, 928, 0, 0],
+        "text": "Active Cheats: 0",
+        "bind_text": "mod.cheat.active_text",
+        "text_scale": 4,
+        "color": TEXT_BODY,
+        "need_bind": tab_cheats,
+    })
+    o.extend(rounded_button(
+        wid="cheats_reset_all",
+        rect=[872, 916, 192, 52],
+        text="Reset All",
+        on_tap="cheat_reset_all",
+        text_scale=4,
+        text_color=HP_TEXT,
+        fill=HP_PILL_BG,
+        border="",
+        kind="pill",
+        extra={"need_bind": tab_cheats},
+    ))
     return o
 
 
@@ -1046,6 +1319,7 @@ def build_field_page() -> dict[str, Any]:
             "bar_w": 6,
         }
     ]
+    btl_scrolls.append(build_cheats_scroll_region())
     return {"id": "field", "title": "Field", "scrolls": btl_scrolls, "widgets": w}
 
 
@@ -1229,7 +1503,7 @@ def build_gear_page() -> dict[str, Any]:
 
     w.extend(build_nav_bar("gear"))
     w.extend(build_settings_overlay())
-    return {"id": "gear", "title": "Gear", "widgets": w}
+    return {"id": "gear", "title": "Gear", "scrolls": [build_cheats_scroll_region()], "widgets": w}
 
 
 # ---------------------------------------------------------------------------
@@ -1651,7 +1925,7 @@ def build_map_page() -> dict[str, Any]:
 
     w.extend(build_nav_bar("map"))
     w.extend(build_settings_overlay())
-    return {"id": "map", "title": "Map", "widgets": w}
+    return {"id": "map", "title": "Map", "scrolls": [build_cheats_scroll_region()], "widgets": w}
 
 
 # ---------------------------------------------------------------------------
@@ -1868,6 +2142,7 @@ def build_progress_page() -> dict[str, Any]:
                     "repeat": 1,
                 })
 
+    scrolls.append(build_cheats_scroll_region())
     w.extend(build_nav_bar("progress"))
     w.extend(build_settings_overlay())
     return {"id": "progress", "title": "Progress", "scrolls": scrolls, "widgets": w}
@@ -2046,8 +2321,22 @@ def build_derived() -> list[dict[str, Any]]:
     d.append({"name": "mod_party_2", "expr": "mod.party.count == 2 ? 1 : 0"})
     d.append({"name": "mod_party_3", "expr": "mod.party.count >= 3 ? 1 : 0"})
     for opt_key in ("show_unvisited", "spoiler_safe", "show_dmg", "standby_cutscenes"):
-        d.append({"name": f"settings_{opt_key}_on", "expr": f"(@flag:settings_open && mod.opt.{opt_key}) ? 1 : 0"})
-        d.append({"name": f"settings_{opt_key}_off", "expr": f"(@flag:settings_open && !mod.opt.{opt_key}) ? 1 : 0"})
+        d.append({"name": f"settings_{opt_key}_on", "expr": f"(@flag:settings_open && @flag:settings_tab == 0 && mod.opt.{opt_key}) ? 1 : 0"})
+        d.append({"name": f"settings_{opt_key}_off", "expr": f"(@flag:settings_open && @flag:settings_tab == 0 && !mod.opt.{opt_key}) ? 1 : 0"})
+    d.append({"name": "settings_tab_0", "expr": "(@flag:settings_open && @flag:settings_tab == 0) ? 1 : 0"})
+    d.append({"name": "settings_tab_1", "expr": "(@flag:settings_open && @flag:settings_tab == 1) ? 1 : 0"})
+    for s_idx in range(4):
+        d.append({"name": f"cheat_speed_{s_idx}_on", "expr": f"(@flag:settings_open && @flag:settings_tab == 1 && mod.cheat.speed == {s_idx}) ? 1 : 0"})
+        d.append({"name": f"cheat_speed_{s_idx}_off", "expr": f"(@flag:settings_open && @flag:settings_tab == 1 && mod.cheat.speed != {s_idx}) ? 1 : 0"})
+    for c_key, c_bind in (("star", "star"), ("inf_hp", "inf_hp"), ("inf_confetti", "inf_confetti"),
+                          ("weak", "weak_enemies"), ("actions5", "actions5"), ("durability", "inf_durability")):
+        d.append({"name": f"cheat_{c_key}_on", "expr": f"(@flag:settings_open && @flag:settings_tab == 1 && mod.cheat.{c_bind}) ? 1 : 0"})
+        d.append({"name": f"cheat_{c_key}_off", "expr": f"(@flag:settings_open && @flag:settings_tab == 1 && !mod.cheat.{c_bind}) ? 1 : 0"})
+    d.append({"name": "cheat_hp_changed", "expr": "(@flag:settings_open && @flag:settings_tab == 1 && mod.cheat.hp_changed) ? 1 : 0"})
+    d.append({"name": "cheat_hp_unchanged", "expr": "(@flag:settings_open && @flag:settings_tab == 1 && !mod.cheat.hp_changed) ? 1 : 0"})
+    for hp_val in (50, 150, 300, 500):
+        d.append({"name": f"cheat_hp_eq_{hp_val}_on", "expr": f"(@flag:settings_open && @flag:settings_tab == 1 && mod.cheat.cur_hp_max == {hp_val}) ? 1 : 0"})
+        d.append({"name": f"cheat_hp_eq_{hp_val}_off", "expr": f"(@flag:settings_open && @flag:settings_tab == 1 && mod.cheat.cur_hp_max != {hp_val}) ? 1 : 0"})
 
     equip_prefixes = (
         [f"hammer{i}" for i in range(4)]
@@ -2089,10 +2378,30 @@ def main() -> int:
         "press_menu": {"kind": "button", "button": "Plus", "frames": 6},
         "open_settings": {"kind": "flag", "flag": "settings_open", "value": 1},
         "close_settings": {"kind": "flag", "flag": "settings_open", "value": 0},
+        "open_settings_tab": {"kind": "flag", "flag": "settings_tab", "value": 0},
+        "open_cheats_tab": {"kind": "flag", "flag": "settings_tab", "value": 1},
         "toggle_unvisited": {"kind": "module", "action": "toggle_unvisited", "argument": 0},
         "toggle_spoiler": {"kind": "module", "action": "toggle_spoiler", "argument": 0},
         "toggle_dmg": {"kind": "module", "action": "toggle_dmg", "argument": 0},
         "toggle_cutscene": {"kind": "module", "action": "toggle_cutscene", "argument": 0},
+        "cheat_speed_0": {"kind": "module", "action": "cheat_speed", "argument": 0},
+        "cheat_speed_1": {"kind": "module", "action": "cheat_speed", "argument": 1},
+        "cheat_speed_2": {"kind": "module", "action": "cheat_speed", "argument": 2},
+        "cheat_speed_3": {"kind": "module", "action": "cheat_speed", "argument": 3},
+        "cheat_toggle_star": {"kind": "module", "action": "cheat_toggle_star", "argument": 0},
+        "cheat_toggle_inf_hp": {"kind": "module", "action": "cheat_toggle_inf_hp", "argument": 0},
+        "cheat_toggle_inf_confetti": {"kind": "module", "action": "cheat_toggle_inf_confetti", "argument": 0},
+        "cheat_hp_minus5": {"kind": "module", "action": "cheat_hp_delta", "argument": -5},
+        "cheat_hp_plus5": {"kind": "module", "action": "cheat_hp_delta", "argument": 5},
+        "cheat_hp_50": {"kind": "module", "action": "cheat_hp_set", "argument": 50},
+        "cheat_hp_150": {"kind": "module", "action": "cheat_hp_set", "argument": 150},
+        "cheat_hp_300": {"kind": "module", "action": "cheat_hp_set", "argument": 300},
+        "cheat_hp_500": {"kind": "module", "action": "cheat_hp_set", "argument": 500},
+        "cheat_hp_restore": {"kind": "module", "action": "cheat_hp_restore", "argument": 0},
+        "cheat_toggle_weak": {"kind": "module", "action": "cheat_toggle_weak", "argument": 0},
+        "cheat_toggle_actions5": {"kind": "module", "action": "cheat_toggle_actions5", "argument": 0},
+        "cheat_toggle_durability": {"kind": "module", "action": "cheat_toggle_durability", "argument": 0},
+        "cheat_reset_all": {"kind": "module", "action": "cheat_reset_all", "argument": 0},
     }
     for k in range(1, 7):
         actions[f"map_jump_w{k}"] = {"kind": "module", "action": "map_select_region", "argument": k}
@@ -2115,6 +2424,7 @@ def main() -> int:
             "map_view": 0,
             "prog_view": 0,
             "settings_open": 0,
+            "settings_tab": 0,
         },
         "page_binds": [
             {

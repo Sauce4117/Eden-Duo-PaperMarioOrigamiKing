@@ -371,6 +371,24 @@ struct ModuleState {
         double y{0.5};
     };
     ZoneCoordOverride bfres_zone_pos[kZoneCount]{};
+    bool opt_speed_boost{false};
+    bool logged_speed_boost{false};
+
+    // Cheats tab state (all toggles default to Off)
+    int cheat_speed{0}; // 0=Off, 1=1.5x, 2=2x, 3=4x
+    bool speed_needs_restore{false};
+    bool cheat_star{false};
+    bool star_needs_restore{false};
+    bool cheat_inf_hp{false};
+    bool cheat_inf_confetti{false};
+    bool cheat_weak_enemies{false};
+    bool cheat_actions5{false};
+    bool cheat_inf_durability{false};
+
+    s32 cur_hp_max{0};
+    s32 session_start_hp_max{0};
+    s32 pending_hp_max_target{0};
+    s32 pending_hp_max_delta{0};
 };
 
 bool ReadRomfsFile(const EdenDsmodHostApi& host, const char* path, size_t max_bytes,
@@ -1852,6 +1870,48 @@ void PublishOutputs(const ModuleState& st, const EdenDsmodHostApi& host) {
     host.publish_i64(host.userdata, "mod.opt.spoiler_safe", st.opt_spoiler_safe ? 1 : 0);
     host.publish_i64(host.userdata, "mod.opt.show_dmg", st.opt_show_dmg ? 1 : 0);
     host.publish_i64(host.userdata, "mod.opt.standby_cutscenes", st.opt_standby_cutscenes ? 1 : 0);
+
+    // Cheats tab snapshot bindings
+    const bool hp_changed = (st.session_start_hp_max > 0 && st.cur_hp_max > 0 &&
+                             st.cur_hp_max != st.session_start_hp_max);
+    int active_cheats = 0;
+    if (st.cheat_speed != 0) ++active_cheats;
+    if (st.cheat_star) ++active_cheats;
+    if (st.cheat_inf_hp) ++active_cheats;
+    if (st.cheat_inf_confetti) ++active_cheats;
+    if (st.cheat_weak_enemies) ++active_cheats;
+    if (st.cheat_actions5) ++active_cheats;
+    if (st.cheat_inf_durability) ++active_cheats;
+    if (hp_changed) ++active_cheats;
+
+    host.publish_i64(host.userdata, "mod.cheat.speed", st.cheat_speed);
+    host.publish_i64(host.userdata, "mod.cheat.star", st.cheat_star ? 1 : 0);
+    host.publish_i64(host.userdata, "mod.cheat.inf_hp", st.cheat_inf_hp ? 1 : 0);
+    host.publish_i64(host.userdata, "mod.cheat.inf_confetti", st.cheat_inf_confetti ? 1 : 0);
+    host.publish_i64(host.userdata, "mod.cheat.weak_enemies", st.cheat_weak_enemies ? 1 : 0);
+    host.publish_i64(host.userdata, "mod.cheat.actions5", st.cheat_actions5 ? 1 : 0);
+    host.publish_i64(host.userdata, "mod.cheat.inf_durability", st.cheat_inf_durability ? 1 : 0);
+    host.publish_i64(host.userdata, "mod.cheat.cur_hp_max", st.cur_hp_max);
+    host.publish_i64(host.userdata, "mod.cheat.session_hp_max", st.session_start_hp_max);
+    host.publish_i64(host.userdata, "mod.cheat.hp_changed", hp_changed ? 1 : 0);
+    host.publish_i64(host.userdata, "mod.cheat.active_count", active_cheats);
+    if (host.publish_text) {
+        char buf[64]{};
+        if (st.cur_hp_max > 0) {
+            std::snprintf(buf, sizeof(buf), "MAX HEALTH POINTS (CURRENT %d)", st.cur_hp_max);
+        } else {
+            std::snprintf(buf, sizeof(buf), "MAX HEALTH POINTS (CURRENT --)");
+        }
+        host.publish_text(host.userdata, "mod.cheat.hp_header", buf);
+        if (st.session_start_hp_max > 0) {
+            std::snprintf(buf, sizeof(buf), "Restore to %d", st.session_start_hp_max);
+        } else {
+            std::snprintf(buf, sizeof(buf), "Restore to --");
+        }
+        host.publish_text(host.userdata, "mod.cheat.restore_label", buf);
+        std::snprintf(buf, sizeof(buf), "Active Cheats: %d", active_cheats);
+        host.publish_text(host.userdata, "mod.cheat.active_text", buf);
+    }
     host.publish_i64(host.userdata, "mod.toads_total", st.toads_total);
 
     PublishEquipGroup(host, "hammer", st.hammers, 4);
@@ -2229,6 +2289,14 @@ void ReadBattleUnits(ModuleState& st, const EdenDsmodHostApi& host, u64 btl_mgr,
 
             if (!is_non_enemy && valid_unit_data && hp_max_f > 1.0f &&
                 hp > 0 && hp_max > 1 && hp <= 9999 && hp_max <= 9999) {
+                if (st.cheat_weak_enemies && !it_def->second.is_boss &&
+                    st.cur_hp_max > 0 && hp_max <= (st.cur_hp_max / 2) &&
+                    hp_f > 1.0f && host.write_memory) {
+                    const float one_hp = 1.0f;
+                    if (host.write_memory(host.userdata, unit_base + UnitHpFloatOffset, &one_hp, sizeof(one_hp)) != 0) {
+                        hp_f = 1.0f;
+                    }
+                }
                 bool is_targeted = false;
                 if (is_aiming) {
                     float pos_xz[3]{};
@@ -2386,6 +2454,150 @@ void ReadBattleUnits(ModuleState& st, const EdenDsmodHostApi& host, u64 btl_mgr,
     st.btl_group_count = out_panel;
 }
 
+constexpr u64 PlayerActorChainMainOffset = 0x186B7D0ULL;
+constexpr u64 ActionCountPtrMainOffset = 0x1855650ULL;
+constexpr u64 PouchHpOffset = 0x140ULL;
+constexpr u64 PouchConfettiOffset = 0x150ULL;
+constexpr u64 PouchConfettiMaxOffset = 0x158ULL;
+
+u64 ResolveMarioActor(const EdenDsmodHostApi& host) {
+    if (host.main_base == 0 ||
+        !dsmod_sdk::InMain(host.main_base, host.main_size,
+                           host.main_base + PlayerActorChainMainOffset, sizeof(u64))) {
+        return 0;
+    }
+    auto is_heap_ptr = [](u64 p) {
+        return p >= 0x10000000ULL && p < 0x0001000000000000ULL && (p & 0x3ULL) == 0;
+    };
+    static constexpr u64 kActorHops[] = {0x10ULL, 0x00ULL, 0x08ULL};
+    u64 addr = 0;
+    if (!dsmod_sdk::ReadGuest<dsmod_sdk::MissingIsMapped::Reject>(
+            host, host.main_base + PlayerActorChainMainOffset, &addr, sizeof(addr)) ||
+        !is_heap_ptr(addr)) {
+        return 0;
+    }
+    for (u64 off : kActorHops) {
+        u64 next = 0;
+        if (!dsmod_sdk::ReadGuest<dsmod_sdk::MissingIsMapped::Reject>(
+                host, addr + off, &next, sizeof(next)) ||
+            !is_heap_ptr(next)) {
+            return 0;
+        }
+        addr = next;
+    }
+    return addr;
+}
+
+void ApplyCheats(ModuleState& st, const EdenDsmodHostApi& host, u64 pouch_ptr, s32 hp_max) {
+    if (!host.write_memory || pouch_ptr == 0)
+        return;
+
+    auto is_heap_ptr = [](u64 p) {
+        return p >= 0x10000000ULL && p < 0x0001000000000000ULL && (p & 0x3ULL) == 0;
+    };
+
+    // 1. One-shot Max HP adjustment (-5, +5, 50/150/300/500, Restore)
+    if (hp_max > 0 && (st.pending_hp_max_target > 0 || st.pending_hp_max_delta != 0)) {
+        s32 new_max = (st.pending_hp_max_target > 0)
+                          ? st.pending_hp_max_target
+                          : (hp_max + st.pending_hp_max_delta);
+        new_max = std::clamp(new_max, 5, 990);
+        st.pending_hp_max_target = 0;
+        st.pending_hp_max_delta = 0;
+        if (host.write_memory(host.userdata, pouch_ptr + PouchHpMaxOffset, &new_max, sizeof(new_max)) != 0) {
+            s32 cur_hp = 0;
+            if (dsmod_sdk::ReadGuest<dsmod_sdk::MissingIsMapped::Reject>(
+                    host, pouch_ptr + PouchHpOffset, &cur_hp, sizeof(cur_hp))) {
+                if (new_max > hp_max || cur_hp > new_max) {
+                    host.write_memory(host.userdata, pouch_ptr + PouchHpOffset, &new_max, sizeof(new_max));
+                }
+            }
+            hp_max = new_max;
+            st.cur_hp_max = new_max;
+        }
+    }
+
+    // 2. Infinite Health (hp = hp_max)
+    if (st.cheat_inf_hp && hp_max > 0) {
+        host.write_memory(host.userdata, pouch_ptr + PouchHpOffset, &hp_max, sizeof(hp_max));
+    }
+
+    // 3. Infinite Confetti (confetti_paper = confetti_paper_max)
+    if (st.cheat_inf_confetti) {
+        double cmax = 0.0;
+        if (dsmod_sdk::ReadGuest<dsmod_sdk::MissingIsMapped::Reject>(
+                host, pouch_ptr + PouchConfettiMaxOffset, &cmax, sizeof(cmax)) &&
+            std::isfinite(cmax) && cmax > 0.0) {
+            host.write_memory(host.userdata, pouch_ptr + PouchConfettiOffset, &cmax, sizeof(cmax));
+        }
+    }
+
+    // 4. Infinite Weapon Durability (zero used_endurance & used_break_rate on equipped Boots/Hammers)
+    if (st.cheat_inf_durability) {
+        auto zero_equip = [&](u64 idx_off) {
+            s32 idxs[4]{-1, -1, -1, -1};
+            if (!dsmod_sdk::ReadGuest<dsmod_sdk::MissingIsMapped::Reject>(
+                    host, pouch_ptr + idx_off, idxs, sizeof(idxs))) {
+                return;
+            }
+            const s32 zeros[2]{0, 0};
+            for (s32 bag_idx : idxs) {
+                if (bag_idx >= 0 && bag_idx < MaxBagSlots) {
+                    const u64 entry_addr = pouch_ptr + PouchBagOffset + static_cast<u64>(bag_idx) * BagEntryStride;
+                    host.write_memory(host.userdata, entry_addr + BagUsedEnduranceOffset, zeros, sizeof(zeros));
+                }
+            }
+        };
+        zero_equip(PouchHammerIdxOffset);
+        zero_equip(PouchBootsIdxOffset);
+    }
+
+    // 5. Action Count = 5 in battle ([main+0x1855650] + 0x24)
+    if (st.cheat_actions5 && st.in_battle && host.main_base != 0 &&
+        dsmod_sdk::InMain(host.main_base, host.main_size,
+                           host.main_base + ActionCountPtrMainOffset, sizeof(u64))) {
+        u64 act_ptr = 0;
+        if (dsmod_sdk::ReadGuest<dsmod_sdk::MissingIsMapped::Reject>(
+                host, host.main_base + ActionCountPtrMainOffset, &act_ptr, sizeof(act_ptr)) &&
+            is_heap_ptr(act_ptr)) {
+            const s32 five = 5;
+            host.write_memory(host.userdata, act_ptr + 0x24ULL, &five, sizeof(five));
+        }
+    }
+
+    // 6 & 7. Overworld Mario actor cheats (Movement Speed & Star Power)
+    if (st.is_playable && !st.in_battle &&
+        (st.cheat_speed != 0 || st.speed_needs_restore || st.cheat_star || st.star_needs_restore)) {
+        const u64 actor = ResolveMarioActor(host);
+        if (actor != 0) {
+            if (st.cheat_speed != 0 || st.speed_needs_restore) {
+                u64 move_ptr = 0;
+                if (dsmod_sdk::ReadGuest<dsmod_sdk::MissingIsMapped::Reject>(
+                        host, actor + 0xDF8ULL, &move_ptr, sizeof(move_ptr)) &&
+                    is_heap_ptr(move_ptr)) {
+                    static constexpr float kSpeeds[4] = {0.45f, 0.675f, 0.90f, 1.80f};
+                    const int sidx = std::clamp(st.cheat_speed, 0, 3);
+                    const float vals[2] = {kSpeeds[sidx], kSpeeds[sidx]};
+                    if (host.write_memory(host.userdata, move_ptr + 0x44ULL, vals, sizeof(vals)) != 0 &&
+                        sidx == 0) {
+                        st.speed_needs_restore = false;
+                    }
+                }
+            }
+            if (st.cheat_star) {
+                // Cheat Slip 07# Inf Star Power: 680F0000 00000001 2B000001 -> u64 0x000000012B000001
+                const u32 star_vals[2] = {0x2B000001u, 0x00000001u};
+                host.write_memory(host.userdata, actor + 0xE98ULL, star_vals, sizeof(star_vals));
+            } else if (st.star_needs_restore) {
+                const u32 zero_vals[2] = {0u, 0u};
+                if (host.write_memory(host.userdata, actor + 0xE98ULL, zero_vals, sizeof(zero_vals)) != 0) {
+                    st.star_needs_restore = false;
+                }
+            }
+        }
+    }
+}
+
 void Sample(void* instance, const EdenDsmodHostApi* host) {
     static std::atomic_flag error_reported = ATOMIC_FLAG_INIT;
     try {
@@ -2436,6 +2648,12 @@ void Sample(void* instance, const EdenDsmodHostApi* host) {
                       (map_buf[0] == 'W' && map_buf[1] >= '0' && map_buf[1] <= '7')));
                 const bool w0_ok = (!st->opt_standby_cutscenes || st->active_world != "W0" || st->w0_playable);
                 st->is_playable = (hp_max > 0 && valid_world && valid_map && w0_ok);
+                if (st->is_playable && hp_max > 0) {
+                    st->cur_hp_max = hp_max;
+                    if (st->session_start_hp_max == 0) {
+                        st->session_start_hp_max = hp_max;
+                    }
+                }
 
                 // Read wld::btl::Manager -> wld::btl::unit::Manager intrusive unit list (+0x08/+0x10)
                 st->in_battle = false;
@@ -2483,6 +2701,7 @@ void Sample(void* instance, const EdenDsmodHostApi* host) {
                 }
                 ReadEquipment(*st, *host, pouch_ptr);
                 ReadPartner(*st, *host, pouch_ptr);
+                ApplyCheats(*st, *host, pouch_ptr, hp_max);
             }
         }
 
@@ -2554,6 +2773,77 @@ EdenDsmodBool OnAction(void* instance, const char* action, int64_t arg) {
     }
     if (act == "toggle_cutscene") {
         st->opt_standby_cutscenes = !st->opt_standby_cutscenes;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (act == "cheat_speed") {
+        const int next = std::clamp(static_cast<int>(arg), 0, 3);
+        if (st->cheat_speed != 0 && next == 0) {
+            st->speed_needs_restore = true;
+        }
+        st->cheat_speed = next;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (act == "cheat_toggle_star") {
+        if (st->cheat_star) {
+            st->star_needs_restore = true;
+        }
+        st->cheat_star = !st->cheat_star;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (act == "cheat_toggle_inf_hp") {
+        st->cheat_inf_hp = !st->cheat_inf_hp;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (act == "cheat_toggle_inf_confetti") {
+        st->cheat_inf_confetti = !st->cheat_inf_confetti;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (act == "cheat_hp_delta") {
+        st->pending_hp_max_delta += static_cast<s32>(arg);
+        return EDEN_DSMOD_TRUE;
+    }
+    if (act == "cheat_hp_set") {
+        st->pending_hp_max_target = static_cast<s32>(arg);
+        st->pending_hp_max_delta = 0;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (act == "cheat_hp_restore") {
+        if (st->session_start_hp_max > 0) {
+            st->pending_hp_max_target = st->session_start_hp_max;
+            st->pending_hp_max_delta = 0;
+        }
+        return EDEN_DSMOD_TRUE;
+    }
+    if (act == "cheat_toggle_weak") {
+        st->cheat_weak_enemies = !st->cheat_weak_enemies;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (act == "cheat_toggle_actions5") {
+        st->cheat_actions5 = !st->cheat_actions5;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (act == "cheat_toggle_durability") {
+        st->cheat_inf_durability = !st->cheat_inf_durability;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (act == "cheat_reset_all") {
+        if (st->cheat_speed != 0) {
+            st->speed_needs_restore = true;
+        }
+        if (st->cheat_star) {
+            st->star_needs_restore = true;
+        }
+        st->cheat_speed = 0;
+        st->cheat_star = false;
+        st->cheat_inf_hp = false;
+        st->cheat_inf_confetti = false;
+        st->cheat_weak_enemies = false;
+        st->cheat_actions5 = false;
+        st->cheat_inf_durability = false;
+        if (st->session_start_hp_max > 0 && st->cur_hp_max != st->session_start_hp_max) {
+            st->pending_hp_max_target = st->session_start_hp_max;
+            st->pending_hp_max_delta = 0;
+        }
         return EDEN_DSMOD_TRUE;
     }
     if (act == "map_select_region") {
@@ -3294,7 +3584,7 @@ const EdenDsmodModuleApi ModuleApi{
     EDEN_DSMOD_MODULE_ABI_HASH,
     TitleId,
     "OrigamiKing DSMod",
-    EDEN_DSMOD_CAP_ROMFS_READ | EDEN_DSMOD_CAP_EXTENSIONS,
+    EDEN_DSMOD_CAP_ROMFS_READ | EDEN_DSMOD_CAP_EXTENSIONS | EDEN_DSMOD_CAP_WRITE_MEMORY,
     &SupportsBuild,
     &Create,
     &Destroy,

@@ -238,9 +238,24 @@ def run_qa_for_save(save_name: str, timeout: float = 90.0) -> bool:
             "Settings gear",
         ):
             capture_screen2(sess, QA_CAPTURES_DIR / f"qa_{save_name}_settings-screen2.png")
+            if tap_and_wait_value(
+                sess,
+                (458, 140),
+                "@flag:settings_tab mod.cheat.cur_hp_max mod.cheat.hp_header mod.cheat.restore_label mod.cheat.active_text",
+                "@flag:settings_tab=1",
+                "Cheats tab",
+            ):
+                capture_screen2(sess, QA_CAPTURES_DIR / f"qa_{save_name}_cheats-screen2.png")
+                tap_and_wait_value(
+                    sess,
+                    (266, 140),
+                    "@flag:settings_tab",
+                    "@flag:settings_tab=0",
+                    "Settings tab",
+                )
             tap_and_wait_value(
                 sess,
-                (964, 232),
+                (1038, 140),
                 "@flag:settings_open",
                 "@flag:settings_open=0",
                 "Settings Close",

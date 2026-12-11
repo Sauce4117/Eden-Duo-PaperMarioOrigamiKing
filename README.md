@@ -1,10 +1,10 @@
-# OrigamiKing Dual-Screen Companion (`v0.2.0`)
+# OrigamiKing Dual-Screen Companion (`v0.3.0`)
 
-A dual-screen companion mod (`0100A3900C3E2000-OrigamiKing-0.2.0.dsmod.zip`) for **Paper Mario: The Origami King** (`1.0.1`) designed for **Eden Duo**.
+A dual-screen companion mod (`0100A3900C3E2000-OrigamiKing-0.3.0.dsmod.zip`) for **Paper Mario: The Origami King** (`1.0.1`) designed for **Eden Duo** and **Peanuts Native**.
 
 - **Title ID:** `0100A3900C3E2000`
 - **Main Build ID:** `E74395F066FD8CCB51EC17B39B3DA2C8CF520089` (`1.0.1`)
-- **Version:** `0.2.0`
+- **Version:** `0.3.0`
 - **Native Module:** `android-arm64-v8a` (`0100A3900C3E2000.so`) with declarative fallback
 
 ---
@@ -38,13 +38,17 @@ A dual-screen companion mod (`0100A3900C3E2000-OrigamiKing-0.2.0.dsmod.zip`) for
 - **All Collectables Strip:** Tracks overall campaign progress across **Toads** (`416`), **Holes** (`383`), **? Blocks** (`368`), and **Treasures** (`120`).
 - **Region Completion Breakdown:** Filterable by **Red**, **Blue**, **Yellow**, **Purple**, **Green**, and **Final** streamer tabs with per-zone completion across all 4 collectible categories.
 
-### 5. Settings, Controls & Clean-Room Design
+### 5. Settings, Cheats, Controls & Clean-Room Design
 - **Persistent Area Header:** Color-coded region title and current area name with a **Settings** gear button.
 - **Companion Settings:**
   - *Show unvisited areas in Progress*
   - *Spoiler-safe Partner card*
   - *Show live weapon damage*
   - *Standby during cutscenes*
+- **Cheats Tab** *(inside the Settings overlay; all toggles default to Off)*:
+  - **Movement / Exploration:** *Movement Speed* (`Off`, `1.5x` Rabbit Espresso, `2x`, `4x`), *Star Power*, *Infinite Health*, and *Infinite Confetti*.
+  - **Max Health Points:** *Fine Tune Max HP* (`-5` / `+5`), *Quick Select Max HP* (`50`, `150`, `300`, `500`), and *Restore Max HP to Session Start* (with a warning that Max HP changes persist in manual or auto-saves).
+  - **Battle Adjustments:** *Weak Enemies* (drops weak non-boss enemies to 1 HP at battle start), *Action Count = 5*, and *Infinite Weapon Durability* (plus overworld enemies defeated on hammer/jump when HP ≥ 300).
 - **Input & Feedback:** Full touch support, D-pad/controller navigation highlight, and configurable system haptics.
 - **Clean-Room Package:** Ships only original 9-slice UI graphics and the open-license Nunito Bold bitmap font; all game icons, maps, and text are resolved dynamically at runtime from your own game files.
 
@@ -52,8 +56,8 @@ A dual-screen companion mod (`0100A3900C3E2000-OrigamiKing-0.2.0.dsmod.zip`) for
 
 ## Installation
 
-1. Download `0100A3900C3E2000-OrigamiKing-0.2.0.dsmod.zip` from the **Releases** page.
-2. Import or install the `.dsmod.zip` package in **Eden Duo**.
+1. Download `0100A3900C3E2000-OrigamiKing-0.3.0.dsmod.zip` from the **Releases** page.
+2. Import or install the `.dsmod.zip` package in **Eden Duo** or **Peanuts Native**.
 3. Launch *Paper Mario: The Origami King* (`1.0.1`).
 
 ---
